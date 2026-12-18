@@ -12,6 +12,10 @@ import pkg from './package.json'
 
 export default defineNuxtConfig({
   modules: ['@nuxt/ui', '@nuxtjs/i18n'],
+  // Serveur de dev en IPv4 : `nuxt dev` écoute sur `localhost`, que Windows
+  // résout en `::1` d'abord → socket injoignable depuis Chromium (la boucle
+  // IPv6 y est refusée sur cette machine). 127.0.0.1 est joignable partout.
+  devServer: { host: '127.0.0.1' },
   devtools: { enabled: true },
   css: ['~/assets/css/main.css'],
   // L'app est en thème sombre permanent : pas de bascule clair/sombre (sinon
