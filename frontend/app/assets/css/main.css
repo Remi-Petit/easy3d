@@ -684,6 +684,110 @@ body {
   color: var(--muted);
 }
 
+/* Bascule du mode sélection : même facture que le tri et l'ajout. */
+.select-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0 14px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: border-color 0.18s, background 0.18s;
+  cursor: pointer;
+}
+
+.select-toggle:hover {
+  border-color: var(--accent);
+}
+
+.select-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.select-toggle--on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.select-toggle__icon {
+  color: var(--muted);
+}
+
+.select-toggle--on .select-toggle__icon {
+  color: var(--accent-2);
+}
+
+/* Barre d'actions de la sélection, sous la recherche : compteur + gestes
+   permis par le compte (déplacer, supprimer). */
+.selection-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+
+.selection-bar__count {
+  font-weight: 700;
+}
+
+.selection-bar__hint {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.selection-bar__spacer {
+  flex: 1;
+}
+
+.selection-bar__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.selection-bar__btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.selection-bar__btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.selection-bar__btn--danger {
+  color: var(--err);
+}
+
+.selection-bar__btn--danger:hover:not(:disabled) {
+  border-color: var(--err);
+}
+
+.selection-bar__icon {
+  color: currentColor;
+}
+
 /* Puces de filtre par type, dans l'en-tête du catalogue. */
 .types {
   display: flex;
@@ -1101,6 +1205,90 @@ body {
   font-size: 11px;
   line-height: 1.6;
   pointer-events: none;
+}
+
+/* ---------- Sélection multiple et glisser-déposer (cartes) ---------- */
+/* La case à cocher se pose sur le coin haut-gauche de l'aperçu (même place que
+   le marqueur de note, qui lui cède la place en mode sélection). */
+.model-card {
+  position: relative;
+}
+
+/* En mode sélection : le lien sous le bouton de sélection n'est plus cliquable
+   ni tabulable. */
+.model-card__link--pick {
+  pointer-events: none;
+}
+
+/* Bouton transparent qui recouvre toute la carte en mode sélection : tout clic
+   (dé)sélectionne au lieu de naviguer. */
+.model-card__pick {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.model-card__pick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Case à cocher dessinée : le vrai contrôle est le bouton ci-dessus, qui porte
+   `role="checkbox"` et `aria-checked`. */
+.model-card__check {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: #fff;
+}
+
+.model-card__check svg {
+  width: 12px;
+  height: 12px;
+}
+
+.model-card__check--on {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.model-card--selecting .note-badge {
+  left: 36px;
+}
+
+/* En mode sélection, les cartes ne « sautent » plus au survol : c'est un geste
+   de sélection, pas d'ouverture. */
+.model-card.model-card--selecting:hover {
+  transform: none;
+}
+
+.model-card.model-card--selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Carte en cours de glisser (atténuée pendant le geste). */
+.model-card.model-card--dragging {
+  opacity: 0.45;
+}
+
+/* Cible de dépôt d'un glisser interne sur une carte dossier. */
+.model-card.model-card--drop {
+  border-color: var(--accent-2);
+  box-shadow: 0 0 0 2px var(--accent-2);
+  transform: none;
 }
 
 /* Note Markdown (pages de détail) —
@@ -1853,6 +2041,107 @@ select.admin__input option {
 .folder__confirm:disabled,
 .confirm__cancel:disabled,
 .confirm__confirm:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ── Déplacement (fenêtre) ────────────────────────────────────────────────── */
+.move__what {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+/* Liste des destinations : un dossier par ligne, indenté par profondeur. */
+.move__folders {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.move__folder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.move__folder:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.move__folder--on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.move__folder:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.move__folder-icon {
+  flex: none;
+  color: var(--muted);
+}
+
+.move__folder--on .move__folder-icon {
+  color: var(--accent-2);
+}
+
+.move__loading {
+  margin: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.move__error {
+  margin: 9px 0 0;
+  color: var(--err);
+  font-size: 12.5px;
+}
+
+.move__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.move__cancel,
+.move__confirm {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.move__confirm {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.move__cancel:disabled,
+.move__confirm:disabled {
   opacity: 0.55;
   cursor: default;
 }

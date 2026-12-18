@@ -364,6 +364,28 @@
     "done": "«{name}» suprimit.",
     "failed": "No s’ha pogut suprimir."
   },
+  "selection": {
+    "start": "Selecciona",
+    "cancel": "Cancel·la",
+    "hint": "Marca elements i arrossega'ls a una carpeta o fes servir Mou.",
+    "count": "Seleccionats: {count}",
+    "move": "Mou",
+    "delete": "Elimina",
+    "toggle": "Selecciona {name}",
+    "whatMany": "Els {count} elements seleccionats s'eliminaran definitivament.",
+    "doneMany": "{count} elements eliminats."
+  },
+  "move": {
+    "title": "Mou",
+    "description": "Tria la carpeta de destinació.",
+    "destination": "Carpeta de destinació",
+    "root": "Arrel",
+    "cancel": "Cancel·la",
+    "confirm": "Mou",
+    "done": "Moviment fet.",
+    "failed": "No s'ha pogut moure.",
+    "nothing": "Res a moure: ja és en aquesta carpeta."
+  },
   "account": {
     "tabAccount": "Compte",
     "tabApi": "API",

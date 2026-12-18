@@ -364,6 +364,28 @@
     "done": "«{name}» silindi.",
     "failed": "Silinemedi."
   },
+  "selection": {
+    "start": "Seç",
+    "cancel": "İptal",
+    "hint": "Öğeleri işaretleyin, ardından bir klasöre sürükleyin veya Taşı'yı kullanın.",
+    "count": "Seçili: {count}",
+    "move": "Taşı",
+    "delete": "Sil",
+    "toggle": "{name} seç",
+    "whatMany": "Seçili {count} öğe kalıcı olarak silinecek.",
+    "doneMany": "{count} öğe silindi."
+  },
+  "move": {
+    "title": "Taşı",
+    "description": "Hedef klasörü seçin.",
+    "destination": "Hedef klasör",
+    "root": "Kök",
+    "cancel": "İptal",
+    "confirm": "Taşı",
+    "done": "Taşıma tamamlandı.",
+    "failed": "Taşıma başarısız.",
+    "nothing": "Taşınacak bir şey yok: zaten bu klasörde."
+  },
   "account": {
     "tabAccount": "Hesap",
     "tabApi": "API",

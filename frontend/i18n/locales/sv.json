@@ -364,6 +364,28 @@
     "done": "«{name}» borttagen.",
     "failed": "Kunde inte ta bort."
   },
+  "selection": {
+    "start": "Markera",
+    "cancel": "Avbryt",
+    "hint": "Markera objekt och dra dem till en mapp eller använd Flytta.",
+    "count": "Markerade: {count}",
+    "move": "Flytta",
+    "delete": "Ta bort",
+    "toggle": "Markera {name}",
+    "whatMany": "De {count} markerade objekten tas bort permanent.",
+    "doneMany": "{count} objekt borttagna."
+  },
+  "move": {
+    "title": "Flytta",
+    "description": "Välj målmapp.",
+    "destination": "Målmapp",
+    "root": "Rot",
+    "cancel": "Avbryt",
+    "confirm": "Flytta",
+    "done": "Flytten klar.",
+    "failed": "Kunde inte flytta.",
+    "nothing": "Inget att flytta: ligger redan i den här mappen."
+  },
   "account": {
     "tabAccount": "Konto",
     "tabApi": "API",

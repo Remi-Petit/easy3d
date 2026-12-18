@@ -364,6 +364,28 @@
     "done": "«{name}» telah dihapus.",
     "failed": "Tidak dapat menghapus."
   },
+  "selection": {
+    "start": "Pilih",
+    "cancel": "Batal",
+    "hint": "Centang item, lalu seret ke folder atau gunakan Pindahkan.",
+    "count": "Dipilih: {count}",
+    "move": "Pindahkan",
+    "delete": "Hapus",
+    "toggle": "Pilih {name}",
+    "whatMany": "{count} item yang dipilih akan dihapus permanen.",
+    "doneMany": "{count} item dihapus."
+  },
+  "move": {
+    "title": "Pindahkan",
+    "description": "Pilih folder tujuan.",
+    "destination": "Folder tujuan",
+    "root": "Akar",
+    "cancel": "Batal",
+    "confirm": "Pindahkan",
+    "done": "Pemindahan selesai.",
+    "failed": "Gagal memindahkan.",
+    "nothing": "Tidak ada yang dipindahkan: sudah di folder ini."
+  },
   "account": {
     "tabAccount": "Akun",
     "tabApi": "API",

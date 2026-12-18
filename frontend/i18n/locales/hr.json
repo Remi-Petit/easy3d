@@ -364,6 +364,28 @@
     "done": "«{name}» izbrisano.",
     "failed": "Brisanje nije uspjelo."
   },
+  "selection": {
+    "start": "Odaberi",
+    "cancel": "Odustani",
+    "hint": "Označite stavke, zatim ih povucite na mapu ili upotrijebite Premjesti.",
+    "count": "Odabrano: {count}",
+    "move": "Premjesti",
+    "delete": "Izbriši",
+    "toggle": "Odaberi {name}",
+    "whatMany": "Odabrane stavke ({count}) bit će trajno izbrisane.",
+    "doneMany": "Izbrisano stavki: {count}."
+  },
+  "move": {
+    "title": "Premjesti",
+    "description": "Odaberite odredišnu mapu.",
+    "destination": "Odredišna mapa",
+    "root": "Korijen",
+    "cancel": "Odustani",
+    "confirm": "Premjesti",
+    "done": "Premještanje gotovo.",
+    "failed": "Premještanje nije uspjelo.",
+    "nothing": "Nema što premjestiti: već je u ovoj mapi."
+  },
   "account": {
     "tabAccount": "Račun",
     "tabApi": "API",

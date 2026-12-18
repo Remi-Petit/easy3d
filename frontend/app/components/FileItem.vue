@@ -81,15 +81,64 @@ function onMenuSelect(key: string) {
   if (key === 'rename') startRename(cible)
   if (key === 'delete') startDelete(cible)
 }
+
+// ── Sélection multiple et glisser-déposer ──────────────────────────────────
+const { active: selectionActive, selected, isSelecting, toggle: toggleSelection } = useSelection()
+const {
+  allowed: canMove,
+  pending: movePending,
+  dragging,
+  startDrag,
+  endDrag,
+} = useMove()
+
+/** Coché en mode sélection. */
+const chosen = computed(() => selectionActive.value && isSelecting(props.file.rel))
+/** Élément tel que la sélection le retient. */
+const selectionItem = computed(() => ({
+  rel: props.file.rel,
+  label: name.value,
+  kind: 'file' as const,
+}))
+/** Carte en cours de glisser (atténuée pendant le geste). */
+const isDragging = computed(() => canMove.value && dragging.value.includes(props.file.rel))
+
+/**
+ * Glisser une carte sélectionnée emporte **toute la sélection** ; glisser une
+ * carte non sélectionnée n'emporte qu'elle.
+ */
+function onDragStart(event: DragEvent) {
+  if (!canMove.value || movePending.value) {
+    event.preventDefault()
+    return
+  }
+  const paths = isSelecting(props.file.rel) ? selected.value.map((item) => item.rel) : [props.file.rel]
+  startDrag(event, paths)
+}
+
 </script>
 
 <template>
   <article
     class="model-card"
-    :class="{ 'model-card--file': viewer === 'none' }"
+    :class="{
+      'model-card--file': viewer === 'none',
+      'model-card--selected': chosen,
+      'model-card--selecting': selectionActive,
+      'model-card--dragging': isDragging,
+    }"
+    :draggable="canMove && !movePending"
+    @dragstart="onDragStart"
+    @dragend="endDrag"
     @contextmenu.prevent.stop="openMenu"
   >
-    <NuxtLink :to="href" class="model-card__link">
+    <NuxtLink
+      :to="href"
+      class="model-card__link"
+      :class="{ 'model-card__link--pick': selectionActive }"
+      :tabindex="selectionActive ? -1 : undefined"
+      :draggable="false"
+    >
       <div class="model-card__preview">
         <img
           v-if="showImage && !imageFailed"
@@ -97,6 +146,7 @@ function onMenuSelect(key: string) {
           :alt="name"
           class="model-card__img"
           loading="lazy"
+          draggable="false"
           @error="imageFailed = true"
         />
         <ModelThumbnail v-else-if="show3d" :rel="file.rel" />
@@ -117,6 +167,23 @@ function onMenuSelect(key: string) {
         </span>
       </div>
     </NuxtLink>
+
+    <!-- En mode sélection, un bouton transparent recouvre la carte : le lien
+         dessous n'est ni cliquable ni tabulable (`pointer-events: none`,
+         `tabindex=-1`), et tout clic (dé)sélectionne au lieu de naviguer. -->
+    <button
+      v-if="selectionActive"
+      type="button"
+      role="checkbox"
+      class="model-card__pick"
+      :aria-checked="chosen"
+      :aria-label="$t('selection.toggle', { name })"
+      @click="toggleSelection(selectionItem)"
+    >
+      <span class="model-card__check" :class="{ 'model-card__check--on': chosen }" aria-hidden="true">
+        <UIcon v-if="chosen" name="i-lucide-check" />
+      </span>
+    </button>
 
     <CardMenu
       :open="menu.open"

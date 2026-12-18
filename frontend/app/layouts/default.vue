@@ -80,6 +80,60 @@ onMounted(() => {
   if (can(PERM.configRead)) void refreshUpdate()
 })
 
+// ── Sélection multiple et déplacement ───────────────────────────────────────
+// L'état vit dans `useSelection` / `useMove` (partagé avec les cartes) : la
+// barre d'outils ouvre le mode sélection, la barre d'actions (sous la recherche)
+// déplace ou supprime la sélection. Le glisser-déposer d'une carte sur une
+// carte dossier passe par `useMove` sans passer ici.
+const {
+  active: selectionActive,
+  selected: selectionItems,
+  count: selectionCount,
+  rels: selectionRels,
+  start: startSelection,
+  stop: stopSelection,
+} = useSelection()
+const {
+  startDialog: startMoveDialog,
+  close: closeMoveDialog,
+  isInternalDrag,
+} = useMove()
+const { startMany: startDeleteMany } = useDelete()
+
+/** La sélection n'a d'intérêt que si déplacer ou supprimer est permis. */
+const canSelect = computed(() => can(PERM.modelRename) || can(PERM.modelDelete))
+
+function toggleSelectionMode() {
+  if (selectionActive.value) stopSelection()
+  else startSelection()
+}
+
+function openMoveDialog() {
+  if (!selectionRels.value.length) return
+  startMoveDialog(selectionRels.value)
+}
+
+function deleteSelection() {
+  if (!selectionItems.value.length) return
+  startDeleteMany(
+    selectionItems.value.map((item) => ({
+      rel: item.rel,
+      label: item.label,
+      kind: item.kind,
+      count: item.count,
+    })),
+  )
+}
+
+/** Échap quitte le mode sélection (sauf si une fenêtre modale l'absorbe). */
+function onSelectionKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || !selectionActive.value) return
+  if (document.querySelector('[role="dialog"]')) return
+  stopSelection()
+}
+onMounted(() => document.addEventListener('keydown', onSelectionKeydown))
+onBeforeUnmount(() => document.removeEventListener('keydown', onSelectionKeydown))
+
 /** `true` sur la page des comptes (`/admin/accounts`). */
 const isAccounts = computed(() => route.path.startsWith('/admin/accounts'))
 
@@ -147,7 +201,13 @@ const aiPanel = computed(() => showFilter.value && aiMode.value)
  */
 watch(
   () => router.currentRoute.value.fullPath,
-  () => closeAi(),
+  () => {
+    closeAi()
+    // Changer de page vide la sélection et referme un éventuel dialogue de
+    // déplacement : les chemins retenus désignaient l'ancienne vue.
+    closeMoveDialog()
+    stopSelection()
+  },
 )
 
 /**
@@ -237,6 +297,9 @@ function onDragOver(event: DragEvent) {
 }
 
 async function onDrop(event: DragEvent) {
+  // Un glisser interne (carte → dossier) n'est pas un envoi de fichiers : les
+  // cartes le traitent, et s'il retombe sur le fond il ne doit rien faire.
+  if (isInternalDrag(event)) return
   event.preventDefault()
   dragDepth = 0
   dragging.value = false
@@ -573,6 +636,55 @@ const navUi = {
             <!-- Ajout de fichiers/dossiers dans le catalogue (le dossier
                  courant sert d'accueil quand on est dans un dossier). -->
             <UploadButton v-if="!aiMode && can(PERM.modelUpload)" :folder="uploadFolder" />
+
+            <!-- Sélection multiple : les cartes passent en cases à cocher et un
+                 clic sélectionne au lieu d'ouvrir. Masqué pendant la recherche
+                 assistée (le catalogue est remplacé par ses résultats). -->
+            <button
+              v-if="!aiMode && canSelect"
+              type="button"
+              class="select-toggle"
+              :class="{ 'select-toggle--on': selectionActive }"
+              :aria-pressed="selectionActive"
+              :title="selectionActive ? $t('selection.cancel') : $t('selection.hint')"
+              @click="toggleSelectionMode"
+            >
+              <UIcon
+                :name="selectionActive ? 'i-lucide-x' : 'i-lucide-square-check'"
+                class="select-toggle__icon"
+              />
+              <span>{{ selectionActive ? $t('selection.cancel') : $t('selection.start') }}</span>
+            </button>
+          </div>
+
+          <!-- Barre d'actions de la sélection : le compteur, puis les gestes
+               permis par le compte (déplacer, supprimer). -->
+          <div v-if="selectionActive" class="selection-bar">
+            <span class="selection-bar__count">
+              {{ $t('selection.count', { count: selectionCount }) }}
+            </span>
+            <span class="selection-bar__hint">{{ $t('selection.hint') }}</span>
+            <span class="selection-bar__spacer" />
+            <button
+              v-if="can(PERM.modelRename)"
+              type="button"
+              class="selection-bar__btn"
+              :disabled="!selectionCount"
+              @click="openMoveDialog"
+            >
+              <UIcon name="i-lucide-folder-input" class="selection-bar__icon" />
+              <span>{{ $t('selection.move') }}</span>
+            </button>
+            <button
+              v-if="can(PERM.modelDelete)"
+              type="button"
+              class="selection-bar__btn selection-bar__btn--danger"
+              :disabled="!selectionCount"
+              @click="deleteSelection"
+            >
+              <UIcon name="i-lucide-trash-2" class="selection-bar__icon" />
+              <span>{{ $t('selection.delete') }}</span>
+            </button>
           </div>
 
           <!-- Filtre par type : formats détectés dans la vue courante. -->
@@ -627,6 +739,10 @@ const navUi = {
 
   <!-- Suppression : même principe, avec confirmation (voir `useDelete`). -->
   <DeleteDialog />
+
+  <!-- Déplacement : destination à choisir (la barre de sélection ouvre cette
+       fenêtre ; le glisser-déposer sur un dossier passe à côté, voir `useMove`). -->
+  <MoveDialog />
 
   <!-- Menu contextuel du **fond** de page (clic droit dans le vide) : il crée un
        dossier dans la page courante. Téléporté dans le `body`, comme ceux des

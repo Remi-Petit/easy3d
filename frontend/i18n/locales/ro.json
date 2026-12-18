@@ -364,6 +364,28 @@
     "done": "«{name}» a fost șters.",
     "failed": "Ștergerea nu a reușit."
   },
+  "selection": {
+    "start": "Selectează",
+    "cancel": "Anulează",
+    "hint": "Bifează elementele, apoi trage-le într-un dosar sau folosește Mută.",
+    "count": "Selectate: {count}",
+    "move": "Mută",
+    "delete": "Șterge",
+    "toggle": "Selectează {name}",
+    "whatMany": "Cele {count} elemente selectate vor fi șterse definitiv.",
+    "doneMany": "Șterse {count} elemente."
+  },
+  "move": {
+    "title": "Mută",
+    "description": "Alege dosarul de destinație.",
+    "destination": "Dosar de destinație",
+    "root": "Rădăcină",
+    "cancel": "Anulează",
+    "confirm": "Mută",
+    "done": "Mutare efectuată.",
+    "failed": "Mutarea nu a reușit.",
+    "nothing": "Nimic de mutat: este deja în acest dosar."
+  },
   "account": {
     "tabAccount": "Cont",
     "tabApi": "API",

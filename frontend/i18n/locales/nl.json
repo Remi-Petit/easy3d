@@ -364,6 +364,28 @@
     "done": "«{name}» verwijderd.",
     "failed": "Verwijderen mislukt."
   },
+  "selection": {
+    "start": "Selecteren",
+    "cancel": "Annuleren",
+    "hint": "Vink items aan en sleep ze naar een map of gebruik Verplaatsen.",
+    "count": "Geselecteerd: {count}",
+    "move": "Verplaatsen",
+    "delete": "Verwijderen",
+    "toggle": "{name} selecteren",
+    "whatMany": "De {count} geselecteerde items worden definitief verwijderd.",
+    "doneMany": "{count} items verwijderd."
+  },
+  "move": {
+    "title": "Verplaatsen",
+    "description": "Kies de doelmap.",
+    "destination": "Doelmap",
+    "root": "Hoofdmap",
+    "cancel": "Annuleren",
+    "confirm": "Verplaatsen",
+    "done": "Verplaatsen voltooid.",
+    "failed": "Verplaatsen mislukt.",
+    "nothing": "Niets te verplaatsen: staat al in deze map."
+  },
   "account": {
     "tabAccount": "Account",
     "tabApi": "API",

@@ -364,6 +364,28 @@
     "done": "「{name}」を削除しました。",
     "failed": "削除できません。"
   },
+  "selection": {
+    "start": "選択",
+    "cancel": "キャンセル",
+    "hint": "項目にチェックを入れ、フォルダへドラッグするか「移動」を使用します。",
+    "count": "選択中：{count}",
+    "move": "移動",
+    "delete": "削除",
+    "toggle": "{name} を選択",
+    "whatMany": "選択した {count} 件は完全に削除されます。",
+    "doneMany": "{count} 件を削除しました。"
+  },
+  "move": {
+    "title": "移動",
+    "description": "移動先のフォルダを選んでください。",
+    "destination": "移動先フォルダ",
+    "root": "ルート",
+    "cancel": "キャンセル",
+    "confirm": "移動",
+    "done": "移動しました。",
+    "failed": "移動できませんでした。",
+    "nothing": "移動するものがありません：すでにこのフォルダにあります。"
+  },
   "account": {
     "tabAccount": "アカウント",
     "tabApi": "API",

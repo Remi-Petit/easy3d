@@ -364,6 +364,28 @@
     "done": "«{name}» usunięty.",
     "failed": "Nie udało się usunąć."
   },
+  "selection": {
+    "start": "Wybierz",
+    "cancel": "Anuluj",
+    "hint": "Zaznacz elementy, a następnie przeciągnij je na folder lub użyj opcji Przenieś.",
+    "count": "Wybrano: {count}",
+    "move": "Przenieś",
+    "delete": "Usuń",
+    "toggle": "Zaznacz {name}",
+    "whatMany": "Zaznaczone elementy ({count}) zostaną trwale usunięte.",
+    "doneMany": "Usunięto elementów: {count}."
+  },
+  "move": {
+    "title": "Przenieś",
+    "description": "Wybierz folder docelowy.",
+    "destination": "Folder docelowy",
+    "root": "Katalog główny",
+    "cancel": "Anuluj",
+    "confirm": "Przenieś",
+    "done": "Przeniesiono.",
+    "failed": "Nie udało się przenieść.",
+    "nothing": "Nie ma czego przenosić: już w tym folderze."
+  },
   "account": {
     "tabAccount": "Konto",
     "tabApi": "API",

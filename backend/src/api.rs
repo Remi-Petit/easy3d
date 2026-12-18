@@ -319,8 +319,12 @@ pub fn routes(state: AppState) -> Router {
         &state,
         auth::permissions::MODEL_UPLOAD,
     );
+    // Déplacer range un élément sans changer son nom : c'est le même geste que
+    // renommer (l'arborescence du catalogue bouge), donc le même droit.
     let renames = gated(
-        Router::new().route("/rename", post(post_rename)),
+        Router::new()
+            .route("/rename", post(post_rename))
+            .route("/move", post(post_move)),
         &state,
         auth::permissions::MODEL_RENAME,
     );
@@ -1577,6 +1581,142 @@ async fn post_rename(
     .await;
 
     Ok(Json(RenameResponse { rel: to_rel }))
+}
+
+/// Corps de `POST /move`.
+#[derive(Deserialize)]
+struct MoveRequest {
+    /// Chemin relatif de l'élément à déplacer (fichier ou dossier).
+    path: String,
+    /// Dossier d'arrivée : chemin relatif, vide ou absent pour la racine du catalogue.
+    #[serde(default)]
+    folder: String,
+}
+
+/// Réponse d'un déplacement réussi : le nouveau chemin relatif.
+#[derive(Serialize)]
+struct MoveResponse {
+    rel: String,
+}
+
+/// Déplace un fichier ou un dossier dans un autre dossier
+/// (`POST /move {path, folder}`).
+///
+/// Le pendant du glisser-déposer d'un explorateur : le nom ne change pas, seul
+/// le dossier parent change (`folder` vide désigne la racine). Déplacer vers le
+/// dossier qui contient déjà l'élément est sans effet (200), et un dossier ne
+/// peut pas être rangé dans lui-même ni dans un de ses descendants.
+///
+/// Comme le renommage, tout se fait **ici** : la note (`.easy3d-notes`) et les
+/// aperçus (`.easy3d-thumbs`) suivent, puis la liste est rediffusée — sous
+/// Docker Desktop, le watcher ne verrait rien de l'opération.
+async fn post_move(
+    State(state): State<AppState>,
+    Json(request): Json<MoveRequest>,
+) -> Result<Json<MoveResponse>, (StatusCode, String)> {
+    let root = state.root();
+
+    let Some(from) = safe_join(&root, &request.path) else {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            format!("chemin invalide : « {} »", request.path),
+        ));
+    };
+    if !valid_rel(&request.path) {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            format!("chemin réservé : « {} »", request.path),
+        ));
+    }
+    if !from.exists() {
+        return Err((
+            StatusCode::NOT_FOUND,
+            format!("introuvable : « {} »", request.path),
+        ));
+    }
+
+    // Destination : la racine (chemin vide) ou un dossier existant.
+    let folder = request.folder.trim_matches('/');
+    let dest_dir = if folder.is_empty() {
+        root.clone()
+    } else {
+        let Some(dir) = safe_join(&root, folder) else {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                format!("chemin invalide : « {folder} »"),
+            ));
+        };
+        if !valid_rel(folder) {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                format!("chemin réservé : « {folder} »"),
+            ));
+        }
+        if !dir.is_dir() {
+            return Err((StatusCode::NOT_FOUND, format!("introuvable : « {folder} »")));
+        }
+        dir
+    };
+
+    // Un dossier ne peut pas être rangé dans lui-même ni dans un de ses
+    // descendants.
+    if folder == request.path || folder.starts_with(&format!("{}/", request.path)) {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            format!(
+                "impossible de déplacer « {} » dans « {folder} »",
+                request.path
+            ),
+        ));
+    }
+
+    let Some(name) = from.file_name().and_then(|n| n.to_str()) else {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            format!("chemin invalide : « {} »", request.path),
+        ));
+    };
+    let to_rel = if folder.is_empty() {
+        name.to_string()
+    } else {
+        format!("{folder}/{name}")
+    };
+    // Déplacer vers son dossier actuel : rien à faire (et surtout pas
+    // « la destination existe déjà »).
+    if to_rel == request.path {
+        return Ok(Json(MoveResponse { rel: to_rel }));
+    }
+
+    let to = dest_dir.join(name);
+    if to.exists() {
+        return Err((
+            StatusCode::CONFLICT,
+            format!("« {name} » existe déjà dans « {folder} »"),
+        ));
+    }
+
+    // 1. Le modèle lui-même : si ça échoue, rien d'autre n'a bougé.
+    tokio::fs::rename(&from, &to)
+        .await
+        .map_err(internal_error)?;
+
+    // 2. Notes et aperçus, puis rediffusion — comme le renommage.
+    let state = state.clone();
+    let root = root.clone();
+    let from = from.clone();
+    let to = to.clone();
+    let from_rel = request.path.clone();
+    let to_rel_erreur = to_rel.clone();
+    let _ = tokio::task::spawn_blocking(move || {
+        if let Err(e) = notes::move_for_path(&root, &from, &to) {
+            eprintln!("⚠️  Notes non déplacées ({from_rel} → {to_rel_erreur}) : {e}");
+        }
+        thumbnail::move_for_path(&root, &root.join(thumbnail::THUMB_DIR), &from, &to);
+        broadcast_snapshot(&state);
+    })
+    .await;
+
+    Ok(Json(MoveResponse { rel: to_rel }))
 }
 
 /// Corps de `POST /delete`.
@@ -3207,6 +3347,204 @@ mod tests {
                     .header("content-type", "application/json")
                     .body(Body::from(
                         r#"{"path":"Maison/piece.stl","name":"piece.stl"}"#,
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::OK);
+        assert!(dir.path().join("Maison/piece.stl").is_file());
+    }
+
+    /// Déplacement d'un fichier vers un dossier : le fichier, sa note et son
+    /// aperçu suivent, et la liste est rediffusée — le watcher ne verrait rien
+    /// de tout ça sous Docker Desktop.
+    #[tokio::test]
+    async fn move_deplace_fichier_note_et_apercu() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("Maison")).unwrap();
+        std::fs::write(dir.path().join("piece.stl"), STL).unwrap();
+        notes::write(dir.path(), "piece.stl", "# ma note").unwrap();
+        std::fs::create_dir_all(dir.path().join(thumbnail::THUMB_DIR)).unwrap();
+        std::fs::write(
+            dir.path().join(thumbnail::THUMB_DIR).join("piece.stl.png"),
+            "png",
+        )
+        .unwrap();
+
+        let (ws_tx, _) = broadcast::channel::<String>(16);
+        let state = AppState::new(
+            dir.path().to_path_buf(),
+            ws_tx,
+            crate::config::Config::default(),
+        );
+        let mut updates = state.ws.subscribe();
+
+        let res = routes(state)
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/move")
+                    .header("content-type", "application/json")
+                    .body(Body::from(r#"{"path":"piece.stl","folder":"Maison"}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::OK);
+
+        let body = res.into_body().collect().await.unwrap().to_bytes();
+        let v: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(v["rel"], "Maison/piece.stl");
+
+        assert!(!dir.path().join("piece.stl").exists());
+        assert!(dir.path().join("Maison/piece.stl").is_file());
+
+        // La note et l'aperçu ont suivi le fichier, les anciennes places sont libres.
+        assert_eq!(
+            notes::read(dir.path(), "Maison/piece.stl").as_deref(),
+            Some("# ma note")
+        );
+        assert!(notes::read(dir.path(), "piece.stl").is_none());
+        assert_eq!(
+            std::fs::read_to_string(
+                dir.path()
+                    .join(thumbnail::THUMB_DIR)
+                    .join("Maison/piece.stl.png")
+            )
+            .unwrap(),
+            "png"
+        );
+        assert!(
+            !dir.path()
+                .join(thumbnail::THUMB_DIR)
+                .join("piece.stl.png")
+                .exists()
+        );
+
+        // Diffusion immédiate : le client voit le nouveau chemin sans recharger.
+        let payload = updates
+            .try_recv()
+            .expect("aucune rediffusion après le déplacement");
+        let v: serde_json::Value = serde_json::from_str(&payload).unwrap();
+        assert_eq!(
+            v["folders"]["Maison"]["files"][0]["rel"],
+            "Maison/piece.stl"
+        );
+    }
+
+    /// Déplacer un dossier emporte tout son sous-arbre : notes et aperçus.
+    #[tokio::test]
+    async fn move_de_dossier_emporte_le_sous_arbre() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("Maison/Toit")).unwrap();
+        std::fs::create_dir_all(dir.path().join("Grenier")).unwrap();
+        std::fs::write(dir.path().join("Maison/Toit/piece.stl"), STL).unwrap();
+        notes::write(dir.path(), "Maison/Toit", "## le toit").unwrap();
+        notes::write(dir.path(), "Maison/Toit/piece.stl", "# la pièce").unwrap();
+        let thumb = dir
+            .path()
+            .join(thumbnail::THUMB_DIR)
+            .join("Maison/Toit/piece.stl.png");
+        std::fs::create_dir_all(thumb.parent().unwrap()).unwrap();
+        std::fs::write(&thumb, "png").unwrap();
+
+        let (ws_tx, _) = broadcast::channel::<String>(16);
+        let state = AppState::new(
+            dir.path().to_path_buf(),
+            ws_tx,
+            crate::config::Config::default(),
+        );
+
+        let res = routes(state)
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/move")
+                    .header("content-type", "application/json")
+                    .body(Body::from(r#"{"path":"Maison/Toit","folder":"Grenier"}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::OK);
+
+        assert!(dir.path().join("Grenier/Toit/piece.stl").is_file());
+        assert!(!dir.path().join("Maison/Toit").exists());
+        // Les notes du dossier **et** de ses descendants.
+        assert_eq!(
+            notes::read(dir.path(), "Grenier/Toit").as_deref(),
+            Some("## le toit")
+        );
+        assert_eq!(
+            notes::read(dir.path(), "Grenier/Toit/piece.stl").as_deref(),
+            Some("# la pièce")
+        );
+        assert!(
+            dir.path()
+                .join(thumbnail::THUMB_DIR)
+                .join("Grenier/Toit/piece.stl.png")
+                .is_file()
+        );
+    }
+
+    /// Garde-fous du déplacement : ce que l'API doit refuser, et pourquoi.
+    #[tokio::test]
+    async fn move_refuse_les_cas_invalides() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("Maison/Toit")).unwrap();
+        std::fs::write(dir.path().join("Maison/piece.stl"), STL).unwrap();
+        std::fs::write(dir.path().join("Maison/Toit/piece.stl"), STL).unwrap();
+
+        let (ws_tx, _) = broadcast::channel::<String>(16);
+        let state = AppState::new(
+            dir.path().to_path_buf(),
+            ws_tx,
+            crate::config::Config::default(),
+        );
+        let app = routes(state);
+
+        for (path, folder, attendu) in [
+            // Un dossier dans lui-même, ou dans un de ses descendants.
+            ("Maison", "Maison", StatusCode::BAD_REQUEST),
+            ("Maison", "Maison/Toit", StatusCode::BAD_REQUEST),
+            // La destination existe déjà (à la racine ou dans un dossier).
+            ("Maison/Toit/piece.stl", "Maison", StatusCode::CONFLICT),
+            ("Maison/piece.stl", "Maison/Toit", StatusCode::CONFLICT),
+            // Le dossier d'arrivée n'existe pas.
+            ("Maison/piece.stl", "Absent", StatusCode::NOT_FOUND),
+            // La source n'existe pas.
+            ("absent.stl", "Maison", StatusCode::NOT_FOUND),
+            // Chemins hors de la racine ou réservés.
+            ("../secret.stl", "Maison", StatusCode::BAD_REQUEST),
+            ("Maison/piece.stl", "../secret", StatusCode::BAD_REQUEST),
+            ("Maison/piece.stl", ".easy3d-notes", StatusCode::BAD_REQUEST),
+        ] {
+            let body = serde_json::json!({ "path": path, "folder": folder }).to_string();
+            let res = app
+                .clone()
+                .oneshot(
+                    Request::builder()
+                        .method("POST")
+                        .uri("/move")
+                        .header("content-type", "application/json")
+                        .body(Body::from(body))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(res.status(), attendu, "« {path} » → « {folder} »");
+        }
+
+        // Déplacer vers son dossier actuel est sans effet (et sans erreur).
+        let res = app
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/move")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        r#"{"path":"Maison/piece.stl","folder":"Maison"}"#,
                     ))
                     .unwrap(),
             )

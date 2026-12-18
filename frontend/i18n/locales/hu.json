@@ -364,6 +364,28 @@
     "done": "«{name}» törölve.",
     "failed": "A törlés nem sikerült."
   },
+  "selection": {
+    "start": "Kijelölés",
+    "cancel": "Mégse",
+    "hint": "Jelölje be az elemeket, majd húzza őket egy mappára, vagy használja az Áthelyezés elemet.",
+    "count": "Kijelölve: {count}",
+    "move": "Áthelyezés",
+    "delete": "Törlés",
+    "toggle": "{name} kijelölése",
+    "whatMany": "A kijelölt {count} elem véglegesen törlődik.",
+    "doneMany": "{count} elem törölve."
+  },
+  "move": {
+    "title": "Áthelyezés",
+    "description": "Válassza ki a célmappát.",
+    "destination": "Célmappa",
+    "root": "Gyökér",
+    "cancel": "Mégse",
+    "confirm": "Áthelyezés",
+    "done": "Az áthelyezés kész.",
+    "failed": "Az áthelyezés nem sikerült.",
+    "nothing": "Nincs mit áthelyezni: már ebben a mappában van."
+  },
   "account": {
     "tabAccount": "Fiók",
     "tabApi": "API",

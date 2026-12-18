@@ -364,6 +364,28 @@
     "done": "« {name} » supprimé.",
     "failed": "Suppression impossible."
   },
+  "selection": {
+    "start": "Sélectionner",
+    "cancel": "Annuler",
+    "hint": "Cochez des éléments, puis glissez-les sur un dossier ou utilisez Déplacer.",
+    "count": "Sélection : {count}",
+    "move": "Déplacer",
+    "delete": "Supprimer",
+    "toggle": "Sélectionner {name}",
+    "whatMany": "{count} éléments sélectionnés seront supprimés définitivement.",
+    "doneMany": "{count} éléments supprimés."
+  },
+  "move": {
+    "title": "Déplacer",
+    "description": "Choisissez le dossier d’arrivée.",
+    "destination": "Dossier de destination",
+    "root": "Racine",
+    "cancel": "Annuler",
+    "confirm": "Déplacer",
+    "done": "Déplacement effectué.",
+    "failed": "Déplacement impossible.",
+    "nothing": "Rien à déplacer : déjà dans ce dossier."
+  },
   "account": {
     "tabAccount": "Compte",
     "tabApi": "API",

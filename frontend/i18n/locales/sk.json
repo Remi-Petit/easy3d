@@ -364,6 +364,28 @@
     "done": "«{name}» odstránené.",
     "failed": "Odstránenie zlyhalo."
   },
+  "selection": {
+    "start": "Vybrať",
+    "cancel": "Zrušiť",
+    "hint": "Označte položky, potom ich pretiahnite na priečinok alebo použite Presunúť.",
+    "count": "Vybrané: {count}",
+    "move": "Presunúť",
+    "delete": "Odstrániť",
+    "toggle": "Vybrať {name}",
+    "whatMany": "Vybrané položky ({count}) budú natrvalo odstránené.",
+    "doneMany": "Odstránené položky: {count}."
+  },
+  "move": {
+    "title": "Presunúť",
+    "description": "Vyberte cieľový priečinok.",
+    "destination": "Cieľový priečinok",
+    "root": "Koreň",
+    "cancel": "Zrušiť",
+    "confirm": "Presunúť",
+    "done": "Presunuté.",
+    "failed": "Presun zlyhal.",
+    "nothing": "Nie je čo presunúť: už je v tomto priečinku."
+  },
   "account": {
     "tabAccount": "Účet",
     "tabApi": "API",

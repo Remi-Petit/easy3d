@@ -364,6 +364,28 @@
     "done": "«{name}» eliminato.",
     "failed": "Eliminazione impossibile."
   },
+  "selection": {
+    "start": "Seleziona",
+    "cancel": "Annulla",
+    "hint": "Seleziona gli elementi, poi trascinali su una cartella o usa Sposta.",
+    "count": "Selezionati: {count}",
+    "move": "Sposta",
+    "delete": "Elimina",
+    "toggle": "Seleziona {name}",
+    "whatMany": "I {count} elementi selezionati saranno eliminati definitivamente.",
+    "doneMany": "{count} elementi eliminati."
+  },
+  "move": {
+    "title": "Sposta",
+    "description": "Scegli la cartella di destinazione.",
+    "destination": "Cartella di destinazione",
+    "root": "Radice",
+    "cancel": "Annulla",
+    "confirm": "Sposta",
+    "done": "Spostamento eseguito.",
+    "failed": "Spostamento non riuscito.",
+    "nothing": "Nulla da spostare: è già in questa cartella."
+  },
   "account": {
     "tabAccount": "Account",
     "tabApi": "API",

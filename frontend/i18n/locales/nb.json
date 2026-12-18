@@ -364,6 +364,28 @@
     "done": "«{name}» slettet.",
     "failed": "Kunne ikke slette."
   },
+  "selection": {
+    "start": "Velg",
+    "cancel": "Avbryt",
+    "hint": "Merk elementer, og dra dem til en mappe eller bruk Flytt.",
+    "count": "Valgt: {count}",
+    "move": "Flytt",
+    "delete": "Slett",
+    "toggle": "Velg {name}",
+    "whatMany": "De {count} valgte elementene slettes permanent.",
+    "doneMany": "{count} elementer slettet."
+  },
+  "move": {
+    "title": "Flytt",
+    "description": "Velg målmappen.",
+    "destination": "Målmappe",
+    "root": "Rot",
+    "cancel": "Avbryt",
+    "confirm": "Flytt",
+    "done": "Flytting fullført.",
+    "failed": "Kunne ikke flytte.",
+    "nothing": "Ingenting å flytte: ligger allerede i denne mappen."
+  },
   "account": {
     "tabAccount": "Konto",
     "tabApi": "API",

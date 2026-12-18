@@ -364,6 +364,28 @@
     "done": "«{name}» eliminado.",
     "failed": "Não foi possível eliminar."
   },
+  "selection": {
+    "start": "Selecionar",
+    "cancel": "Cancelar",
+    "hint": "Marque elementos e arraste-os para uma pasta ou use Mover.",
+    "count": "Selecionados: {count}",
+    "move": "Mover",
+    "delete": "Eliminar",
+    "toggle": "Selecionar {name}",
+    "whatMany": "Os {count} elementos selecionados serão eliminados definitivamente.",
+    "doneMany": "{count} elementos eliminados."
+  },
+  "move": {
+    "title": "Mover",
+    "description": "Escolha a pasta de destino.",
+    "destination": "Pasta de destino",
+    "root": "Raiz",
+    "cancel": "Cancelar",
+    "confirm": "Mover",
+    "done": "Mover concluído.",
+    "failed": "Não foi possível mover.",
+    "nothing": "Nada a mover: já está nesta pasta."
+  },
   "account": {
     "tabAccount": "Conta",
     "tabApi": "API",

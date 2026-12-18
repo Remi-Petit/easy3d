@@ -364,6 +364,28 @@
     "done": "«{name}» slettet.",
     "failed": "Kunne ikke slette."
   },
+  "selection": {
+    "start": "Vælg",
+    "cancel": "Annuller",
+    "hint": "Markér elementer, og træk dem til en mappe eller brug Flyt.",
+    "count": "Valgt: {count}",
+    "move": "Flyt",
+    "delete": "Slet",
+    "toggle": "Vælg {name}",
+    "whatMany": "De {count} valgte elementer slettes permanent.",
+    "doneMany": "{count} elementer slettet."
+  },
+  "move": {
+    "title": "Flyt",
+    "description": "Vælg målmappen.",
+    "destination": "Målmappe",
+    "root": "Rod",
+    "cancel": "Annuller",
+    "confirm": "Flyt",
+    "done": "Flytning fuldført.",
+    "failed": "Kunne ikke flytte.",
+    "nothing": "Intet at flytte: ligger allerede i denne mappe."
+  },
   "account": {
     "tabAccount": "Konto",
     "tabApi": "API",

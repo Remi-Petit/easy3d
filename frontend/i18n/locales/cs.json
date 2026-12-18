@@ -364,6 +364,28 @@
     "done": "«{name}» smazáno.",
     "failed": "Smazání se nezdařilo."
   },
+  "selection": {
+    "start": "Vybrat",
+    "cancel": "Zrušit",
+    "hint": "Označte položky, potom je přetáhněte na složku nebo použijte Přesunout.",
+    "count": "Vybráno: {count}",
+    "move": "Přesunout",
+    "delete": "Smazat",
+    "toggle": "Vybrat {name}",
+    "whatMany": "Vybrané položky ({count}) budou trvale smazány.",
+    "doneMany": "Smazáno položek: {count}."
+  },
+  "move": {
+    "title": "Přesunout",
+    "description": "Vyberte cílovou složku.",
+    "destination": "Cílová složka",
+    "root": "Kořen",
+    "cancel": "Zrušit",
+    "confirm": "Přesunout",
+    "done": "Přesunuto.",
+    "failed": "Přesun se nezdařil.",
+    "nothing": "Není co přesunout: již je v této složce."
+  },
   "account": {
     "tabAccount": "Účet",
     "tabApi": "API",

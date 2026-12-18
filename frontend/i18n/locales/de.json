@@ -364,6 +364,28 @@
     "done": "„{name}“ gelöscht.",
     "failed": "Löschen fehlgeschlagen."
   },
+  "selection": {
+    "start": "Auswählen",
+    "cancel": "Abbrechen",
+    "hint": "Elemente markieren, dann auf einen Ordner ziehen oder „Verschieben“ wählen.",
+    "count": "Ausgewählt: {count}",
+    "move": "Verschieben",
+    "delete": "Löschen",
+    "toggle": "{name} auswählen",
+    "whatMany": "{count} ausgewählte Elemente werden endgültig gelöscht.",
+    "doneMany": "{count} Elemente gelöscht."
+  },
+  "move": {
+    "title": "Verschieben",
+    "description": "Zielordner wählen.",
+    "destination": "Zielordner",
+    "root": "Wurzel",
+    "cancel": "Abbrechen",
+    "confirm": "Verschieben",
+    "done": "Verschieben abgeschlossen.",
+    "failed": "Verschieben nicht möglich.",
+    "nothing": "Nichts zu verschieben: befindet sich bereits in diesem Ordner."
+  },
   "account": {
     "tabAccount": "Konto",
     "tabApi": "API",

@@ -364,6 +364,28 @@
     "done": "«{name}» poistettu.",
     "failed": "Poistaminen ei onnistu."
   },
+  "selection": {
+    "start": "Valitse",
+    "cancel": "Peruuta",
+    "hint": "Valitse kohteet ja vedä ne kansioon tai käytä Siirrä-toimintoa.",
+    "count": "Valittu: {count}",
+    "move": "Siirrä",
+    "delete": "Poista",
+    "toggle": "Valitse {name}",
+    "whatMany": "Valitut {count} kohdetta poistetaan pysyvästi.",
+    "doneMany": "Poistettu {count} kohdetta."
+  },
+  "move": {
+    "title": "Siirrä",
+    "description": "Valitse kohdekansio.",
+    "destination": "Kohdekansio",
+    "root": "Juuri",
+    "cancel": "Peruuta",
+    "confirm": "Siirrä",
+    "done": "Siirto valmis.",
+    "failed": "Siirto epäonnistui.",
+    "nothing": "Ei siirrettävää: on jo tässä kansiossa."
+  },
   "account": {
     "tabAccount": "Tili",
     "tabApi": "API",

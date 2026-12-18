@@ -14,27 +14,32 @@ export interface DeleteTarget {
 const DONE_MS = 4000
 
 /**
- * Suppression d'un élément, en **état partagé**.
+ * Suppression d'un ou plusieurs éléments, en **état partagé**.
  *
  * Comme le renommage : la fenêtre est montée une seule fois (dans le layout) et
- * chaque carte l'ouvre avec sa cible. Rien n'est rafraîchi ici, le backend
- * rediffuse la liste complète après l'opération.
+ * chaque carte l'ouvre avec sa cible (`start`), ou la barre de sélection avec
+ * plusieurs (`startMany`). Rien n'est rafraîchi ici, le backend rediffuse la
+ * liste complète après chaque suppression.
  */
 export function useDelete() {
   const { t } = useI18n()
   const toast = useToast()
   const route = useRoute()
+  const { stop: stopSelection } = useSelection()
 
-  /** Cible courante : `null` = fenêtre fermée. */
-  const target = useState<DeleteTarget | null>('delete:target', () => null)
+  /** Cibles en attente de confirmation : vide = fenêtre fermée. */
+  const targets = useState<DeleteTarget[]>('delete:targets', () => [])
   /** Suppression en cours (les boutons se désactivent). */
   const pending = useState<boolean>('delete:pending', () => false)
   /** Message d'erreur du backend, affiché dans la fenêtre. */
   const error = useState<string | null>('delete:error', () => null)
 
+  /** Première cible (la fenêtre à une seule cible garde son affichage d'origine). */
+  const target = computed(() => targets.value[0] ?? null)
+
   /** Ouverture, telle que `UModal` l'attend (`v-model:open`). */
   const open = computed({
-    get: () => target.value !== null,
+    get: () => targets.value.length > 0,
     set: (value: boolean) => {
       if (!value) close()
     },
@@ -42,11 +47,18 @@ export function useDelete() {
 
   function start(next: DeleteTarget) {
     error.value = null
-    target.value = next
+    targets.value = [next]
+  }
+
+  /** Ouvre la confirmation sur plusieurs éléments (sélection multiple). */
+  function startMany(next: DeleteTarget[]) {
+    if (!next.length) return
+    error.value = null
+    targets.value = [...next]
   }
 
   function close() {
-    target.value = null
+    targets.value = []
     error.value = null
   }
 
@@ -72,30 +84,53 @@ export function useDelete() {
   }
 
   async function submit() {
-    const current = target.value
-    if (!current || pending.value) return
+    const items = targets.value
+    if (!items.length || pending.value) return
 
-    const { rel, label } = current
     pending.value = true
     error.value = null
-    try {
-      await $fetch('/api/delete', { method: 'POST', body: { path: rel } })
+    const done: DeleteTarget[] = []
+    const failures: string[] = []
+
+    for (const item of items) {
+      try {
+        await $fetch('/api/delete', { method: 'POST', body: { path: item.rel } })
+        done.push(item)
+      } catch (err: any) {
+        const message = err?.data?.message || err?.message || t('delete.failed')
+        failures.push(items.length > 1 ? `${item.label} : ${message}` : message)
+      }
+    }
+
+    pending.value = false
+
+    if (done.length) {
       toast.add({
-        title: t('delete.done', { name: label }),
+        title:
+          done.length === 1
+            ? t('delete.done', { name: done[0]!.label })
+            : t('selection.doneMany', { count: done.length }),
         color: 'success',
         icon: 'i-lucide-trash-2',
         duration: DONE_MS,
       })
-      close()
-      // Après la fermeture : la page peut avoir disparu avec l'élément.
-      await leaveGonePage(rel)
-    } catch (err: any) {
-      // Le refus reste affiché dans la fenêtre, ouverte : on peut réessayer.
-      error.value = err?.data?.message || err?.message || t('delete.failed')
-    } finally {
-      pending.value = false
+      // Une sélection multiple a purgé ce qui est parti : on sort du mode.
+      stopSelection()
     }
+
+    if (failures.length) {
+      // Les éléments partis ne sont pas reproposés : la fenêtre reste ouverte
+      // sur les seuls refus, avec leur message.
+      targets.value = items.filter((item) => !done.some((entry) => entry.rel === item.rel))
+      error.value = failures.join(' • ')
+      for (const item of done) await leaveGonePage(item.rel)
+      return
+    }
+
+    close()
+    // Après la fermeture : la page peut avoir disparu avec un élément supprimé.
+    for (const item of done) await leaveGonePage(item.rel)
   }
 
-  return { target, open, pending, error, start, close, submit }
+  return { target, targets, open, pending, error, start, startMany, close, submit }
 }

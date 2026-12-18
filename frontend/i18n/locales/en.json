@@ -364,6 +364,28 @@
     "done": "“{name}” deleted.",
     "failed": "Delete failed."
   },
+  "selection": {
+    "start": "Select",
+    "cancel": "Cancel",
+    "hint": "Tick items, then drag them onto a folder or use Move.",
+    "count": "Selected: {count}",
+    "move": "Move",
+    "delete": "Delete",
+    "toggle": "Select {name}",
+    "whatMany": "{count} selected items will be permanently deleted.",
+    "doneMany": "{count} items deleted."
+  },
+  "move": {
+    "title": "Move",
+    "description": "Choose the destination folder.",
+    "destination": "Destination folder",
+    "root": "Root",
+    "cancel": "Cancel",
+    "confirm": "Move",
+    "done": "Move complete.",
+    "failed": "Move failed.",
+    "nothing": "Nothing to move: already in this folder."
+  },
   "account": {
     "tabAccount": "Account",
     "tabApi": "API",

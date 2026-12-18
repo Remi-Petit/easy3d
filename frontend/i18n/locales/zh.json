@@ -364,6 +364,28 @@
     "done": "「{name}」已删除。",
     "failed": "无法删除。"
   },
+  "selection": {
+    "start": "选择",
+    "cancel": "取消",
+    "hint": "勾选项目，然后将其拖到文件夹，或使用“移动”。",
+    "count": "已选：{count}",
+    "move": "移动",
+    "delete": "删除",
+    "toggle": "选择 {name}",
+    "whatMany": "选中的 {count} 个项目将被永久删除。",
+    "doneMany": "已删除 {count} 个项目。"
+  },
+  "move": {
+    "title": "移动",
+    "description": "选择目标文件夹。",
+    "destination": "目标文件夹",
+    "root": "根目录",
+    "cancel": "取消",
+    "confirm": "移动",
+    "done": "移动完成。",
+    "failed": "移动失败。",
+    "nothing": "没有可移动的项目：它已在此文件夹中。"
+  },
   "account": {
     "tabAccount": "账号",
     "tabApi": "API",

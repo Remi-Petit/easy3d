@@ -364,6 +364,28 @@
     "done": "«{name}»을(를) 삭제했습니다.",
     "failed": "삭제할 수 없습니다."
   },
+  "selection": {
+    "start": "선택",
+    "cancel": "취소",
+    "hint": "항목을 체크한 뒤 폴더로 끌어다 놓거나 이동을 사용하세요.",
+    "count": "선택됨: {count}",
+    "move": "이동",
+    "delete": "삭제",
+    "toggle": "{name} 선택",
+    "whatMany": "선택한 {count}개 항목이 영구적으로 삭제됩니다.",
+    "doneMany": "{count}개 항목 삭제됨."
+  },
+  "move": {
+    "title": "이동",
+    "description": "대상 폴더를 선택하세요.",
+    "destination": "대상 폴더",
+    "root": "루트",
+    "cancel": "취소",
+    "confirm": "이동",
+    "done": "이동 완료.",
+    "failed": "이동하지 못했습니다.",
+    "nothing": "이동할 항목이 없습니다: 이미 이 폴더에 있습니다."
+  },
   "account": {
     "tabAccount": "계정",
     "tabApi": "API",

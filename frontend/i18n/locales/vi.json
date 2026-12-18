@@ -364,6 +364,28 @@
     "done": "Đã xóa «{name}».",
     "failed": "Không thể xóa."
   },
+  "selection": {
+    "start": "Chọn",
+    "cancel": "Hủy",
+    "hint": "Tích các mục, sau đó kéo chúng vào thư mục hoặc dùng Di chuyển.",
+    "count": "Đã chọn: {count}",
+    "move": "Di chuyển",
+    "delete": "Xóa",
+    "toggle": "Chọn {name}",
+    "whatMany": "{count} mục đã chọn sẽ bị xóa vĩnh viễn.",
+    "doneMany": "Đã xóa {count} mục."
+  },
+  "move": {
+    "title": "Di chuyển",
+    "description": "Chọn thư mục đích.",
+    "destination": "Thư mục đích",
+    "root": "Gốc",
+    "cancel": "Hủy",
+    "confirm": "Di chuyển",
+    "done": "Đã di chuyển xong.",
+    "failed": "Không thể di chuyển.",
+    "nothing": "Không có gì để di chuyển: đã ở trong thư mục này."
+  },
   "account": {
     "tabAccount": "Tài khoản",
     "tabApi": "API",
